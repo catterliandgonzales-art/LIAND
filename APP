@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inspiración Diaria v6.0 - Ultimate Enterprise</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700&family=Azeret+Mono:wght@400&family=Playfair+Display:ital,wght@1,500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bg-base: #090d16;
+            --app-bg: #111827;
+            --panel-bg: #0f172a;
+            --card-item: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: rgba(255, 255, 255, 0.05);
+            --fav-color: #facc15;
+            --active-color: #4c1d95; 
+            --btn-main-bg: #f8fafc;
+            --btn-main-text: #0f172a;
+            --nav-btn-bg: rgba(255, 255, 255, 0.1);
+            --nav-btn-hover: rgba(255, 255, 255, 0.2);
+            --welcome-bg: radial-gradient(circle at top, #1e1b4b 0%, #090d16 100%);
+        }
+
+        [data-theme="light"] {
+            --bg-base: #f1f5f9;
+            --app-bg: #ffffff;
+            --panel-bg: #f8fafc;
+            --card-item: #f1f5f9;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: rgba(0, 0, 0, 0.06);
+            --btn-main-bg: #0f172a;
+            --btn-main-text: #ffffff;
+            --nav-btn-bg: rgba(0, 0, 0, 0.06);
+            --nav-btn-hover: rgba(0, 0, 0, 0.12);
+            --welcome-bg: radial-gradient(circle at top, #e0e7ff 0%, #f1f5f9 100%);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body { font-family: 'Urbanist', sans-serif; background-color: var(--bg-base); color: var(--text-main); display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; transition: background-color 0.3s ease; }
+
+        .app-container { width: 100%; max-width: 480px; background-color: var(--app-bg); border-radius: 32px; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.3); border: 1px solid var(--border-color); display: flex; flex-direction: column; height: 790px; position: relative; }
+
+        .achievement-popup { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 100; display: none; flex-direction: column; justify-content: center; align-items: center; text-align: center; color: white; padding: 40px; }
+        .achievement-popup h3 { font-size: 1.8rem; margin-bottom: 10px; color: #facc15; }
+        .cosmos-theme { background: linear-gradient(135deg, #0f172a 0%, #312e81 50%, #7e22ce 100%) !important; }
+
+        .achievements-modal { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-color: var(--panel-bg); z-index: 60; transform: translateY(100%); transition: transform 0.4s ease; display: flex; flex-direction: column; padding: 25px; }
+        .achievements-modal.open { transform: translateY(0); }
+        .progress-bar-bg { background: #334155; height: 12px; border-radius: 6px; margin: 20px 0; overflow: hidden; }
+        .progress-bar-fill { background: linear-gradient(90deg, #6366f1, #a855f7); height: 100%; width: 0%; transition: width 0.5s ease; }
+
+        .welcome-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--welcome-bg); z-index: 50; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 40px; text-align: center; transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+        .welcome-screen.hidden { opacity: 0; transform: translateY(-40px); pointer-events: none; }
+        .welcome-brand { font-size: 65px; margin-bottom: 10px; animation: pulse-slow 3s infinite ease-in-out; }
+        .welcome-title { font-size: 2rem; font-weight: 700; margin-bottom: 12px; background: linear-gradient(to right, #6366f1, #a855f7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .welcome-subtitle { font-size: 1rem; color: var(--text-muted); max-width: 280px; margin-bottom: 60px; line-height: 1.5; }
+        .btn-start { background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); color: white; border: none; padding: 16px 45px; font-size: 1.1rem; font-weight: 700; border-radius: 30px; cursor: pointer; box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4); animation: button-breath 2s infinite ease-in-out; }
+
+        .top-bar { position: absolute; top: 20px; left: 0; width: 100%; display: flex; justify-content: space-between; padding: 0 25px; z-index: 5; }
+        .top-bar-left, .top-bar-right { display: flex; gap: 8px; align-items: center; }
+
+        .btn-nav { background: var(--nav-btn-bg); border: none; color: white; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 15px; backdrop-filter: blur(10px); transition: all 0.2s; }
+        [data-theme="light"] .top-bar .btn-nav { color: #0f172a; background: rgba(255, 255, 255, 0.4); }
+        .btn-nav:hover { background: var(--nav-btn-hover); transform: scale(1.05); }
+        .btn-nav.active-toggle { background: #6366f1 !important; color: white !important; }
+
+        .streak-badge { background: linear-gradient(135deg, #f97316 0%, #ea580c 100%); color: white; padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 5px; box-shadow: 0 4px 10px rgba(234, 88, 12, 0.3); }
+
+        .hero-card { flex: 1; background-color: var(--active-color); padding: 80px 30px 40px 30px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; position: relative; color: #f8fafc; transition: background 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+        .hero-icon-box { font-size: 65px; margin-bottom: 15px; filter: drop-shadow(0 8px 12px rgba(0,0,0,0.25)); z-index: 2; }
+        
+        .text-glass-container { background-color: rgba(0, 0, 0, 0); backdrop-filter: blur(0px); padding: 15px 20px; border-radius: 20px; width: 100%; min-height: 160px; display: flex; align-items: center; justify-content: center; transition: background-color 0.2s, backdrop-filter 0.2s; z-index: 2; margin-bottom: 10px; }
+        .hero-quote { font-size: 22px; font-weight: 500; line-height: 1.5; text-shadow: 0 2px 4px rgba(0,0,0,0.2); transition: opacity 0.2s ease; }
+        .hero-category { font-family: 'Azeret Mono', monospace; font-size: 12px; text-transform: uppercase; letter-spacing: 4px; opacity: 0.75; z-index: 2; }
+
+        .font-minimalista { font-family: 'Urbanist', sans-serif; font-weight: 500; font-style: normal; }
+        .font-elegante { font-family: 'Playfair Display', serif; font-style: italic; font-weight: 500; }
+        .font-retro { font-family: 'Azeret Mono', monospace; font-size: 18px; font-weight: 400; }
+
+        .controls-panel { background-color: var(--panel-bg); padding: 20px; display: flex; flex-direction: column; gap: 14px; border-top: 1px solid var(--border-color); z-index: 2; position: relative; }
+        .category-selector { width: 100%; padding: 14px; border-radius: 14px; border: 2px solid var(--border-color); background-color: var(--card-item); color: var(--text-main); font-size: 0.95rem; font-weight: 600; cursor: pointer; font-family: 'Urbanist', sans-serif; }
+        
+        .opacity-slider-box { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-muted); background: var(--card-item); padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border-color); }
+        .opacity-slider-box input[type="range"] { flex: 1; accent-color: #6366f1; cursor: pointer; }
+
+        .tools-grid { display: flex; flex-direction: column; gap: 12px; }
+        .tools-row { display: flex; justify-content: center; gap: 10px; }
+        
+        .btn-tool { background-color: var(--card-item); border: none; color: var(--text-main); width: 48px; height: 48px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; transition: all 0.2s; border: 1px solid var(--border-color); }
+        .btn-tool:hover { background-color: var(--nav-btn-hover); transform: translateY(-2px); }
+        .btn-tool.saved-active { color: var(--fav-color); border-color: rgba(250, 204, 21, 0.4); }
+
+        .btn-main { flex-grow: 1; background-color: var(--btn-main-bg); color: var(--btn-main-text); border: none; padding: 0 15px; font-size: 0.98rem; font-weight: 700; border-radius: 25px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: 'Urbanist', sans-serif; box-shadow: 0 4px 12px rgba(0,0,0,0.1); transition: all 0.2s; }
+        .btn-main:hover { transform: translateY(-2px); opacity: 0.93; }
+
+        .btn-download-action { background-color: var(--card-item); color: var(--text-main); border: 1px solid var(--border-color); padding: 12px; font-size: 0.9rem; font-weight: 600; border-radius: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: 'Urbanist', sans-serif; transition: all 0.2s; }
+        .btn-download-action:hover { background-color: #6366f1; color: white; border-color: #6366f1; }
+
+        .favorites-screen, .instagram-modal, .guide-modal { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-color: var(--panel-bg); z-index: 40; transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); display: flex; flex-direction: column; padding: 25px; }
+        .favorites-screen.open, .instagram-modal.open, .guide-modal.open { transform: translateX(0); }
+        .instagram-modal, .guide-modal { transform: translateY(100%); background-color: rgba(15, 23, 42, 0.97); }
+        .instagram-modal.open, .guide-modal.open { transform: translateY(0); }
+
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .modal-header h3 { font-size: 1.3rem; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 10px; }
+        
+        .search-fav-box { position: relative; margin-bottom: 15px; }
+        .search-fav-box input { width: 100%; padding: 12px 16px 12px 40px; border-radius: 12px; background: var(--card-item); border: 1px solid var(--border-color); color: white; font-family: 'Urbanist', sans-serif; font-size: 0.9rem; }
+        .search-fav-box i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+
+        .favorites-list, .guide-steps-container { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+        .favorite-card { background-color: var(--card-item); padding: 16px; border-radius: 16px; border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 12px; }
+        .favorite-text { font-size: 0.95rem; font-style: italic; color: #f8fafc; line-height: 1.4; }
+
+        .instagram-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: rgba(255,255,255,0.06); padding: 4px; border-radius: 10px; margin-bottom: 15px; }
+        .ig-tab { padding: 8px 4px; border: none; background: none; color: #94a3b8; font-family: 'Urbanist', sans-serif; font-weight: 600; cursor: pointer; border-radius: 8px; font-size: 0.8rem; }
+        .ig-tab.active { background-color: #fff; color: #0f172a; }
+        .preview-viewport { flex: 1; display: flex; align-items: center; justify-content: center; background-color: #000; border-radius: 16px; overflow: hidden; margin-bottom: 15px; min-height: 260px; }
+        .preview-img-render { max-width: 100%; max-height: 100%; object-fit: contain; }
+        .preview-viewport.mode-post .preview-img-render { aspect-ratio: 1/1; width: 80%; }
+        .preview-viewport.mode-post34 .preview-img-render { aspect-ratio: 3/4; height: 85%; }
+        .preview-viewport.mode-story .preview-img-render { aspect-ratio: 9/16; height: 90%; }
+        .btn-ig-send { background: linear-gradient(45deg, #f09433, #dc2743, #bc1888); color: white; border: none; padding: 14px; border-radius: 12px; font-size: 1rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; font-family: 'Urbanist', sans-serif; box-shadow: 0 4px 15px rgba(220, 39, 67, 0.3); }
+
+        .guide-card { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 16px; padding: 14px; display: flex; gap: 12px; }
+        .guide-card-icon { background: linear-gradient(135deg, #6366f1, #a855f7); color: white; width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .guide-card-content h4 { font-size: 0.95rem; font-weight: 600; margin-bottom: 4px; color: #f8fafc; }
+        .guide-card-content p { font-size: 0.85rem; color: #94a3b8; line-height: 1.4; }
+        .btn-guide-close { background: #fff; color: #0f172a; border: none; padding: 14px; border-radius: 14px; font-size: 1rem; font-weight: 700; cursor: pointer; margin-top: 10px; font-family: 'Urbanist', sans-serif; }
+
+        .context-tooltip { position: absolute; bottom: 75px; right: 15px; background: #6366f1; color: white; padding: 10px 14px; border-radius: 12px; font-size: 0.8rem; font-weight: 600; box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4); z-index: 30; pointer-events: none; max-width: 180px; line-height: 1.3; opacity: 0; transform: translateY(5px); transition: all 0.3s; }
+        .context-tooltip.show { opacity: 1; transform: translateY(0); }
+
+        @keyframes pulse-slow { 0%, 100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.06); opacity: 1; } }
+        @keyframes button-breath { 0%, 100% { box-shadow: 0 10px 25px rgba(99, 102, 241, 0.35); } 50% { box-shadow: 0 15px 35px rgba(99, 102, 241, 0.6); transform: translateY(-1px); } }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+        @keyframes swing { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+        
+        .anim-motivacional { animation: spin 3s infinite linear; }
+        .anim-romantica { animation: bounce 2s infinite ease-in-out; }
+        .anim-reflexiva { animation: swing 2s infinite ease-in-out; transform-origin: top center; }
+        .anim-realista, .anim-espiritual, .anim-amistad, .anim-superacion { animation: pulse-slow 2s infinite ease-in-out; }
+
+        .toast { position: fixed; bottom: 30px; background-color: #334155; color: white; padding: 12px 24px; border-radius: 12px; font-size: 0.9rem; font-weight: 600; box-shadow: 0 10px 25px rgba(0,0,0,0.3); opacity: 0; transition: all 0.3s; transform: translateY(10px); pointer-events: none; z-index: 100; }
+        .toast.show { opacity: 1; transform: translateY(0); }
+    </style>
+</head>
+<body>
+
+    <div class="app-container" id="appContainer">
+        
+        <div id="achievementPopup" class="achievement-popup">
+            <h3>🎉 ¡Logro Desbloqueado!</h3>
+            <p>Has completado todo el contenido. ¡Nuevo tema "Cosmos" desbloqueado!</p>
+            <button class="btn-start" style="padding: 10px 30px;" onclick="cerrarLogro()">Continuar</button>
+        </div>
+        
+        <div class="welcome-screen" id="welcomeScreen">
+            <div class="welcome-brand">✨</div>
+            <h1 class="welcome-title">Inspiración Diaria</h1>
+            <p class="welcome-subtitle">Tu dosis diaria de perspectiva y diseño estético profesional.</p>
+            <button class="btn-start" onclick="entrarAApp()">Comenzar Experiencia</button>
+        </div>
+
+        <div class="top-bar">
+            <div class="top-bar-left">
+                <button class="btn-nav" id="btnTheme" onclick="toggleTheme()"><i class="fa-solid fa-sun"></i></button>
+                <button class="btn-nav" id="btnAudio" onclick="toggleAudioEnfoque()"><i class="fa-solid fa-music"></i></button>
+                <button class="btn-nav" id="btnFont" onclick="rotarTipografia()"><b style="font-size:12px;" id="fontIndicator">Aa</b></button>
+                <button class="btn-nav" id="btnBgStyle" onclick="alternarEstiloFondo()"><i class="fa-solid fa-palette"></i></button>
+            </div>
+            <div class="top-bar-right">
+                <button class="btn-nav" onclick="abrirLogros()"><i class="fa-solid fa-trophy"></i></button>
+                <div class="streak-badge" id="streakDisplay"><i class="fa-solid fa-fire"></i> <span id="streakCount">1</span> d</div>
+                <button class="btn-nav" onclick="abrirGuia()"><i class="fa-solid fa-book"></i></button>
+                <button class="btn-nav" onclick="abrirFavoritos()"><i class="fa-solid fa-bookmark"></i></button>
+            </div>
+        </div>
+
+        <div class="achievements-modal" id="achievementsModal">
+            <div class="modal-header">
+                <h3>🏆 Mis Logros</h3>
+                <button class="btn-nav" onclick="cerrarLogros()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div style="padding: 20px; background: var(--card-item); border-radius: 20px;">
+                <h4>Progreso "Viajero Cosmos"</h4>
+                <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill"></div></div>
+                <p id="progressText" style="text-align: center; color: var(--text-muted);">0 de 0 frases leídas</p>
+            </div>
+        </div>
+
+        <div class="hero-card" id="heroCard">
+            <div class="hero-icon-box" id="iconDisplay">⚡</div>
+            <div class="text-glass-container" id="textGlassContainer">
+                <div class="hero-quote font-minimalista" id="quoteDisplay">Iniciando espacio creativo...</div>
+            </div>
+            <div class="hero-category" id="categoryDisplay">---</div>
+        </div>
+
+        <div class="controls-panel">
+            <div class="context-tooltip" id="igTooltip">📸 ¡Diseño Pro! Prueba los filtros de opacidad y fuentes.</div>
+
+            <div class="opacity-slider-box">
+                <i class="fa-solid fa-eye-low-vision"></i>
+                <input type="range" id="glassOpacity" min="0" max="85" value="0" oninput="ajustarOpacidadVidrio(this.value)">
+                <span>Legibilidad</span>
+            </div>
+
+            <select id="categorySelect" class="category-selector" onchange="actualizarEstiloCategoria()">
+                <option value="todos">🔀 Combinación Aleatoria</option>
+                <option value="motivacional" selected>⚡ Motivacional</option>
+                <option value="romantica">💫 Romántica</option>
+                <option value="reflexiva">🌙 Reflexiva</option>
+                <option value="realista">🎯 Realista</option>
+                <option value="espiritual">🕊️ Espiritual</option>
+                <option value="amistad">🤝 Amistad</option>
+                <option value="superacion">🔥 Superación</option>
+            </select>
+
+            <div class="tools-grid">
+                <div class="tools-row">
+                    <button class="btn-tool" id="btnSave" onclick="toggleFavorito()"><i class="fa-regular fa-star"></i></button>
+                    <button class="btn-tool" id="btnHistoryBack" onclick="regresarHistorial()" style="opacity:0.4; cursor:not-allowed;"><i class="fa-solid fa-rotate-left"></i></button>
+                    <button class="btn-main" onclick="generarNuevaFrase()">Siguiente <i class="fa-solid fa-wand-magic-sparkles"></i></button>
+                    <button class="btn-tool" onclick="copiarAlPortapapeles()"><i class="fa-regular fa-copy"></i></button>
+                    <button class="btn-tool" onclick="abrirModalCompartirIG()"><i class="fa-brands fa-instagram" style="color: #e1306c;"></i></button>
+                </div>
+                <button class="btn-download-action" onclick="descargarComoImagen()">
+                    <i class="fa-solid fa-download"></i> Guardar Imagen en Galería
+                </button>
+            </div>
+        </div>
+
+        <div class="favorites-screen" id="favoritesScreen">
+            <div class="modal-header">
+                <h3>Mis Favoritos ❤️</h3>
+                <button class="btn-nav" onclick="cerrarFavoritos()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="search-fav-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="searchFavInput" placeholder="Buscar palabras clave..." oninput="renderizarFavoritos()">
+            </div>
+            <div class="favorites-list" id="favoritesList"></div>
+        </div>
+
+        <div class="instagram-modal" id="instagramModal">
+            <div class="modal-header">
+                <h3><i class="fa-brands fa-instagram"></i> Creador de Post/Historia</h3>
+                <button class="btn-nav" onclick="cerrarModalCompartirIG()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="instagram-tabs">
+                <button class="ig-tab active" id="tabPost" onclick="cambiarFormatoPreview('post')">1:1</button>
+                <button class="ig-tab" id="tabPost34" onclick="cambiarFormatoPreview('post34')">3:4</button>
+                <button class="ig-tab" id="tabStory" onclick="cambiarFormatoPreview('story')">9:16</button>
+            </div>
+            <div class="preview-viewport mode-post" id="previewViewport">
+                <img src="" alt="Vista Previa" class="preview-img-render" id="previewImgRender">
+            </div>
+            <button class="btn-ig-send" onclick="ejecutarCompartirNativoIG()">Compartir a Instagram <i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+
+        <div class="guide-modal" id="guideModal">
+            <div class="modal-header">
+                <h3>📖 Guía de Usuario</h3>
+                <button class="btn-nav" onclick="cerrarGuia()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="guide-steps-container">
+                <div class="guide-card">
+                    <div class="guide-card-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                    <div class="guide-card-content">
+                        <h4>Exploración</h4>
+                        <p>Usa el botón "Siguiente" o desliza para descubrir nuevas frases.</p>
+                    </div>
+                </div>
+                <div class="guide-card">
+                    <div class="guide-card-icon"><i class="fa-solid fa-palette"></i></div>
+                    <div class="guide-card-content">
+                        <h4>Personalización</h4>
+                        <p>Usa los iconos superiores para cambiar fuentes, temas y estilos visuales.</p>
+                    </div>
+                </div>
+                <div class="guide-card">
+                    <div class="guide-card-icon"><i class="fa-solid fa-eye-low-vision"></i></div>
+                    <div class="guide-card-content">
+                        <h4>Legibilidad</h4>
+                        <p>Ajusta el slider de "Legibilidad" para resaltar el texto sobre fondos brillantes.</p>
+                    </div>
+                </div>
+                <div class="guide-card">
+                    <div class="guide-card-icon"><i class="fa-solid fa-bookmark"></i></div>
+                    <div class="guide-card-content">
+                        <h4>Favoritos</h4>
+                        <p>Marca tus frases con la estrella y encuéntralas rápido usando el buscador.</p>
+                    </div>
+                </div>
+                <div class="guide-card">
+                    <div class="guide-card-icon"><i class="fa-brands fa-instagram"></i></div>
+                    <div class="guide-card-content">
+                        <h4>Creador Pro</h4>
+                        <p>Entra al icono de Instagram para exportar tus frases en formato Post o Historia.</p>
+                    </div>
+                </div>
+            </div>
+            <button class="btn-guide-close" onclick="cerrarGuia()">Entendido, ¡vamos allá!</button>
+        </div>
+    </div>
+
+    <canvas id="hiddenCanvas" style="display:none;"></canvas>
+    <div class="toast" id="toastDisplay">Acción realizada</div>
+
+    <script>
+        const biblioteca = {
+            motivacional: { freq: 400, color: '#4c1d95', name: '⚡ Motivacional', icon: '⚡', anim: 'anim-motivacional', quotes: ["No dejes que lo que no puedes hacer interfiera con lo que puedes hacer.", "El único modo de hacer un gran trabajo es amar lo que haces.", "La acción es la clave fundamental de todo éxito.", "Tus limitaciones son solo tu imaginación.", "Haz de cada día tu obra maestra."] },
+            romantica: { freq: 150, color: '#9d174d', name: '💫 Romántica', icon: '💫', anim: 'anim-romantica', quotes: ["Encontré en ti el lugar donde quiero quedarme para siempre.", "Eres la casualidad más bonita que llegó a mi vida.", "En un mundo lleno de caos, tú eres mi paz.", "Coincidir contigo es lo mejor que me pudo pasar."] },
+            reflexiva: { freq: 200, color: '#065f46', name: '🌙 Reflexiva', icon: '🌙', anim: 'anim-reflexiva', quotes: ["A veces hay que perderse para encontrar nuevos caminos.", "El tiempo que disfrutas perdiendo no es tiempo perdido.", "La paz mental no es la ausencia de problemas, sino la calma en medio de ellos."] },
+            realista: { freq: 250, color: '#92400e', name: '🎯 Realista', icon: '🎯', anim: 'anim-realista', quotes: ["Las cosas buenas toman tiempo y esfuerzo; no hay magia.", "La motivación te hace empezar, pero la disciplina te mantiene en pie.", "Nadie va a venir a salvarte; tu vida depende de tus decisiones."] },
+            espiritual: { freq: 100, color: '#1e3a8a', name: '🕊️ Espiritual', icon: '🕊️', anim: 'anim-espiritual', quotes: ["La gratitud transforma lo que tenemos en suficiente.", "Confía en el proceso de la vida, todo llega en su momento.", "Tu luz interior es más fuerte que cualquier oscuridad externa."] },
+            amistad: { freq: 300, color: '#14532d', name: '🤝 Amistad', icon: '🤝', anim: 'anim-amistad', quotes: ["Un amigo verdadero entra cuando el resto del mundo sale.", "La distancia no separa a los corazones que se quieren de verdad.", "Los amigos son la familia que uno elige voluntariamente."] },
+            superacion: { freq: 350, color: '#c2410c', name: '🔥 Superación', icon: '🔥', anim: 'anim-superacion', quotes: ["No importa qué tan lento vayas, siempre y cuando no te detengas.", "Las cicatrices recuerdan que fuiste más fuerte que lo que intentó herirte.", "Para renacer de las cenizas, primero debes aceptar el fuego."] }
+        };
+
+        let fraseActual = "";
+        let categoriaActual = "motivacional";
+        let favoritos = JSON.parse(localStorage.getItem('userFavorites')) || [];
+        let frasesVistas = new Set();
+        let totalFrases = 0;
+        Object.values(biblioteca).forEach(cat => totalFrases += cat.quotes.length);
+        
+        let formatoGlobalIG = 'post'; 
+        let listaHistorial = [];
+        let indiceHistorial = -1;
+        
+        const tipografias = ['minimalista', 'elegante', 'retro'];
+        let tipoFontActual = parseInt(localStorage.getItem('pref_tipoFont')) || 0; 
+        let estiloFondoActual = localStorage.getItem('pref_estiloFondo') || 'categoria'; 
+        let nivelOpacidadVidrio = parseInt(localStorage.getItem('pref_opacidadVidrio')) || 0;
+
+        let audioCtx = null; let audioGainNode = null; let filterNode = null; let isAudioPlaying = false;
+
+        function entrarAApp() {
+            document.getElementById("welcomeScreen").classList.add("hidden");
+            document.getElementById("glassOpacity").value = nivelOpacidadVidrio;
+            ajustarOpacidadVidrio(nivelOpacidadVidrio);
+            aplicarTipografiaUI();
+            verificarRachaMecanica();
+            if (localStorage.getItem('pref_lightTheme') === 'true') {
+                document.body.setAttribute("data-theme", "light");
+                document.getElementById("btnTheme").innerHTML = '<i class="fa-solid fa-moon"></i>';
+            }
+            generarNuevaFrase();
+            mostrarTooltipTemporal();
+        }
+
+        function abrirGuia() { document.getElementById("guideModal").classList.add("open"); }
+        function cerrarGuia() { document.getElementById("guideModal").classList.remove("open"); }
+        function mostrarTooltipTemporal() { const t = document.getElementById("igTooltip"); t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 4500); }
+
+        function abrirLogros() { document.getElementById("achievementsModal").classList.add("open"); actualizarBarraProgreso(); }
+        function cerrarLogros() { document.getElementById("achievementsModal").classList.remove("open"); }
+        function actualizarBarraProgreso() {
+            const porcentaje = Math.min((frasesVistas.size / totalFrases) * 100, 100);
+            document.getElementById("progressFill").style.width = porcentaje + "%";
+            document.getElementById("progressText").innerText = `${frasesVistas.size} de ${totalFrases} frases leídas`;
+        }
+
+        function verificarRachaMecanica() {
+            const hoy = new Date().toDateString();
+            const ultimoAcceso = localStorage.getItem('last_access_date');
+            let racha = parseInt(localStorage.getItem('user_streak_count')) || 0;
+            if (!ultimoAcceso) racha = 1;
+            else {
+                const ayer = new Date(); ayer.setDate(ayer.getDate() - 1);
+                if (ultimoAcceso === hoy) {}
+                else if (ultimoAcceso === ayer.toDateString()) racha += 1;
+                else racha = 1;
+            }
+            localStorage.setItem('last_access_date', hoy);
+            localStorage.setItem('user_streak_count', racha);
+            document.getElementById("streakCount").innerText = racha;
+        }
+
+        function toggleTheme() {
+            const body = document.body;
+            if (body.getAttribute("data-theme") === "light") {
+                body.removeAttribute("data-theme");
+                localStorage.setItem('pref_lightTheme', 'false');
+                document.getElementById("btnTheme").innerHTML = '<i class="fa-solid fa-sun"></i>';
+            } else {
+                body.setAttribute("data-theme", "light");
+                localStorage.setItem('pref_lightTheme', 'true');
+                document.getElementById("btnTheme").innerHTML = '<i class="fa-solid fa-moon"></i>';
+            }
+            actualizarEstiloVisualFondo();
+        }
+
+        function ajustarOpacidadVidrio(val) {
+            nivelOpacidadVidrio = val;
+            localStorage.setItem('pref_opacidadVidrio', val);
+            const container = document.getElementById("textGlassContainer");
+            container.style.backgroundColor = `rgba(0, 0, 0, ${val / 100})`;
+            container.style.backdropFilter = `blur(${val / 10}px)`;
+        }
+
+        function rotarTipografia() {
+            tipoFontActual = (tipoFontActual + 1) % tipografias.length;
+            localStorage.setItem('pref_tipoFont', tipoFontActual);
+            aplicarTipografiaUI();
+        }
+
+        function aplicarTipografiaUI() {
+            const q = document.getElementById("quoteDisplay");
+            q.className = "hero-quote font-" + tipografias[tipoFontActual];
+        }
+
+        function alternarEstiloFondo() {
+            const modos = ['categoria', 'gradiente', 'oled'];
+            let idx = modos.indexOf(estiloFondoActual);
+            estiloFondoActual = modos[(idx + 1) % modos.length];
+            localStorage.setItem('pref_estiloFondo', estiloFondoActual);
+            actualizarEstiloVisualFondo();
+        }
+
+        function actualizarEstiloVisualFondo() {
+            const card = document.getElementById("heroCard");
+            const conf = biblioteca[categoriaActual];
+            if (card.classList.contains("cosmos-theme")) return;
+            if (estiloFondoActual === 'oled') card.style.background = "#000000";
+            else if (estiloFondoActual === 'gradiente') card.style.background = "linear-gradient(135deg, #1e1b4b 0%, #311042 50%, #090d16 100%)";
+            else card.style.background = conf.color;
+        }
+
+        function aplicarEstilosInterfaz(categoria) {
+            categoriaActual = categoria;
+            const config = biblioteca[categoria];
+            document.documentElement.style.setProperty('--active-color', config.color);
+            const iconBox = document.getElementById("iconDisplay");
+            iconBox.innerText = config.icon;
+            iconBox.className = "hero-icon-box " + config.anim;
+            document.getElementById("categoryDisplay").innerText = config.name;
+            actualizarEstiloVisualFondo();
+            if (filterNode) filterNode.frequency.setTargetAtTime(config.freq, audioCtx.currentTime, 0.5);
+        }
+
+        function actualizarEstiloCategoria() {
+            const select = document.getElementById("categorySelect");
+            if (select.value !== "todos") aplicarEstilosInterfaz(select.value);
+        }
+
+        function generarNuevaFrase() {
+            const select = document.getElementById("categorySelect");
+            let catDestino = select.value;
+            if (catDestino === "todos") {
+                const cats = Object.keys(biblioteca);
+                catDestino = cats[Math.floor(Math.random() * cats.length)];
+            }
+            aplicarEstilosInterfaz(catDestino);
+            const frases = biblioteca[catDestino].quotes;
+            let nuevaFrase = frases[Math.floor(Math.random() * frases.length)];
+            
+            if (nuevaFrase === fraseActual && frases.length > 1) {
+                nuevaFrase = frases[Math.floor(Math.random() * frases.length)];
+            }
+            fraseActual = nuevaFrase;
+            
+            frasesVistas.add(fraseActual);
+            if (frasesVistas.size >= totalFrases) {
+                mostrarLogro();
+                frasesVistas.clear();
+            }
+
+            listaHistorial.push({ frase: fraseActual, cat: catDestino });
+            if (listaHistorial.length > 10) listaHistorial.shift();
+            indiceHistorial = listaHistorial.length - 1;
+            actualizarUIFrase();
+            actualizarEstadoBotonHistorial();
+            actualizarBarraProgreso();
+        }
+
+        function mostrarLogro() {
+            document.getElementById("achievementPopup").style.display = "flex";
+            document.getElementById("heroCard").classList.add("cosmos-theme");
+        }
+        function cerrarLogro() { document.getElementById("achievementPopup").style.display = "none"; }
+
+        function regresarHistorial() {
+            if (indiceHistorial > 0) {
+                indiceHistorial--;
+                const elemento = listaHistorial[indiceHistorial];
+                fraseActual = elemento.frase;
+                aplicarEstilosInterfaz(elemento.cat);
+                actualizarUIFrase();
+                actualizarEstadoBotonHistorial();
+            }
+        }
+
+        function actualizarEstadoBotonHistorial() {
+            const btn = document.getElementById("btnHistoryBack");
+            if (indiceHistorial > 0) { btn.style.opacity = "1"; btn.style.cursor = "pointer"; }
+            else { btn.style.opacity = "0.4"; btn.style.cursor = "not-allowed"; }
+        }
+
+        function actualizarUIFrase() {
+            const qDisplay = document.getElementById("quoteDisplay");
+            qDisplay.style.opacity = "0";
+            setTimeout(() => { qDisplay.innerText = `"${fraseActual}"`; qDisplay.style.opacity = "1"; }, 120);
+            verificarEstadoFavorito();
+        }
+
+        function dibujarImagenEnCanvas(formato) {
+            const canvas = document.getElementById("hiddenCanvas");
+            const ctx = canvas.getContext("2d");
+            
+            if (formato === 'story') { canvas.width = 1080; canvas.height = 1920; }
+            else if (formato === 'post34') { canvas.width = 1080; canvas.height = 1440; }
+            else { canvas.width = 1080; canvas.height = 1080; }
+
+            if (document.getElementById("heroCard").classList.contains("cosmos-theme")) {
+                let g = ctx.createLinearGradient(0,0, canvas.width, canvas.height);
+                g.addColorStop(0, "#0f172a"); g.addColorStop(0.5, "#312e81"); g.addColorStop(1, "#7e22ce");
+                ctx.fillStyle = g; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            } else if (estiloFondoActual === 'oled') { ctx.fillStyle = "#000000"; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+            else if (estiloFondoActual === 'gradiente') {
+                let g = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+                g.addColorStop(0, "#1e1b4b"); g.addColorStop(0.5, "#311042"); g.addColorStop(1, "#090d16");
+                ctx.fillStyle = g; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            } else { ctx.fillStyle = biblioteca[categoriaActual].color; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+            
+            const baseCenterY = canvas.height / 2;
+            ctx.font = "105px Arial"; ctx.textBaseline = "middle"; ctx.textAlign = "center";
+            ctx.fillText(biblioteca[categoriaActual].icon, canvas.width / 2, baseCenterY - 210);
+            
+            if (nivelOpacidadVidrio > 0) {
+                ctx.fillStyle = `rgba(0, 0, 0, ${nivelOpacidadVidrio / 100})`;
+                ctx.beginPath(); ctx.roundRect(canvas.width / 2 - 460, baseCenterY - 40, 920, 260, 25); ctx.fill();
+            }
+            if (tipografias[tipoFontActual] === 'elegante') ctx.font = "italic 500 48px 'Playfair Display', serif";
+            else if (tipografias[tipoFontActual] === 'retro') ctx.font = "400 40px 'Azeret Mono', monospace";
+            else ctx.font = "600 46px system-ui, sans-serif";
+            ctx.fillStyle = "#ffffff";
+            const fullText = `“${fraseActual}”`;
+            const maxWidth = 800; const lineHeight = 75;
+            const words = fullText.split(' '); let line = ''; let lines = [];
+            for (let n = 0; n < words.length; n++) {
+                let testLine = line + words[n] + ' ';
+                if (ctx.measureText(testLine).width > maxWidth && n > 0) { lines.push(line); line = words[n] + ' '; }
+                else { line = testLine; }
+            }
+            lines.push(line);
+            let textStartY = baseCenterY + 70 - ((lines.length - 1) * lineHeight) / 2;
+            for (let k = 0; k < lines.length; k++) { ctx.fillText(lines[k].trim(), canvas.width / 2, textStartY); textStartY += lineHeight; }
+            return canvas.toDataURL("image/png");
+        }
+
+        function descargarComoImagen() {
+            if (!fraseActual) return;
+            const dataUrl = dibujarImagenEnCanvas('post');
+            const e = document.createElement("a"); e.download = `Inspiracion_${Date.now()}.png`; e.href = dataUrl; e.click();
+        }
+
+        function abrirFavoritos() { document.getElementById("favoritesScreen").classList.add("open"); document.getElementById("searchFavInput").value = ""; renderizarFavoritos(); }
+        function cerrarFavoritos() { document.getElementById("favoritesScreen").classList.remove("open"); verificarEstadoFavorito(); }
+
+        function renderizarFavoritos() {
+            const container = document.getElementById("favoritesList");
+            const query = document.getElementById("searchFavInput").value.toLowerCase();
+            container.innerHTML = "";
+            const favFiltrados = favoritos.filter(f => f.toLowerCase().includes(query));
+            if (favFiltrados.length === 0) container.innerHTML = `<div style="text-align:center; color:var(--text-muted); margin-top:40px;">No se encontraron frases</div>`;
+            favFiltrados.forEach((f) => {
+                const indexOriginal = favoritos.indexOf(f);
+                const card = document.createElement("div"); card.className = "favorite-card";
+                card.innerHTML = `<p class="favorite-text">"${f}"</p>
+                    <div style="display:flex; justify-content:flex-end; gap:10px;">
+                        <button onclick="copiarFraseEspecifica('${f.replace(/'/g, "\\'")}')" style="background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:13px;"><i class="fa-regular fa-copy"></i></button>
+                        <button onclick="eliminarFavoritoDirecto(${indexOriginal})" style="background:none; border:none; color:#ef4444; cursor:pointer; font-size:13px;"><i class="fa-regular fa-trash-can"></i></button>
+                    </div>`;
+                container.appendChild(card);
+            });
+        }
+
+        function eliminarFavoritoDirecto(i) { favoritos.splice(i, 1); localStorage.setItem('userFavorites', JSON.stringify(favoritos)); renderizarFavoritos(); }
+        function toggleFavorito() {
+            if (!fraseActual) return;
+            const idx = favoritos.indexOf(fraseActual);
+            if (idx === -1) favoritos.push(fraseActual); else favoritos.splice(idx, 1);
+            localStorage.setItem('userFavorites', JSON.stringify(favoritos));
+            verificarEstadoFavorito();
+        }
+
+        function verificarEstadoFavorito() {
+            const b = document.getElementById("btnSave");
+            if (favoritos.includes(fraseActual)) { b.classList.add("saved-active"); b.innerHTML = '<i class="fa-solid fa-star"></i>'; }
+            else { b.classList.remove("saved-active"); b.innerHTML = '<i class="fa-regular fa-star"></i>'; }
+        }
+
+        function abrirModalCompartirIG() { if (!fraseActual) return; document.getElementById("instagramModal").classList.add("open"); cambiarFormatoPreview('post'); }
+        function cerrarModalCompartirIG() { document.getElementById("instagramModal").classList.remove("open"); }
+        
+        function cambiarFormatoPreview(f) {
+            formatoGlobalIG = f;
+            const tp = document.getElementById("tabPost"), ts = document.getElementById("tabStory"), tp34 = document.getElementById("tabPost34"), vp = document.getElementById("previewViewport"), im = document.getElementById("previewImgRender");
+            
+            tp.classList.remove("active"); ts.classList.remove("active"); tp34.classList.remove("active");
+            
+            if (f === 'story') { ts.classList.add("active"); vp.className = "preview-viewport mode-story"; }
+            else if (f === 'post34') { tp34.classList.add("active"); vp.className = "preview-viewport mode-post34"; }
+            else { tp.classList.add("active"); vp.className = "preview-viewport mode-post"; }
+            
+            im.src = dibujarImagenEnCanvas(f);
+        }
+
+        async function ejecutarCompartirNativoIG() {
+            try {
+                const dataUrl = dibujarImagenEnCanvas(formatoGlobalIG);
+                const r = await fetch(dataUrl); const blob = await r.blob();
+                const file = new File([blob], `Studio_Design.png`, { type: "image/png" });
+                if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: 'Inspiración' });
+                else { const e = document.createElement("a"); e.download = `Instagram_${formatoGlobalIG}.png`; e.href = dataUrl; e.click(); }
+            } catch (err) {}
+        }
+
+        function toggleAudioEnfoque() {
+            const btn = document.getElementById("btnAudio");
+            if (!isAudioPlaying) {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    const bufferSize = 2 * audioCtx.sampleRate;
+                    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    let b0 = 0, b1 = 0, b2 = 0;
+                    for (let i = 0; i < bufferSize; i++) {
+                        const white = Math.random() * 2 - 1;
+                        b0 = 0.99765 * b0 + white * 0.0990460;
+                        b1 = 0.96300 * b1 + white * 0.0296516;
+                        b2 = 0.57000 * b2 + white * 0.1052693;
+                        data[i] = b0 + b1 + b2 + white * 0.0620600;
+                    }
+                    const noise = audioCtx.createBufferSource();
+                    noise.buffer = buffer; noise.loop = true;
+                    filterNode = audioCtx.createBiquadFilter();
+                    filterNode.type = "lowpass";
+                    filterNode.frequency.value = biblioteca[categoriaActual].freq;
+                    audioGainNode = audioCtx.createGain();
+                    audioGainNode.gain.value = 0.2;
+                    noise.connect(filterNode);
+                    filterNode.connect(audioGainNode);
+                    audioGainNode.connect(audioCtx.destination);
+                    noise.start();
+                }
+            }
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            else if (audioCtx.state === 'running') audioCtx.suspend();
+            isAudioPlaying = (audioCtx.state === 'running');
+            btn.classList.toggle("active-toggle", isAudioPlaying);
+            lanzarToast(isAudioPlaying ? "🌊 Sonido dinámico activo" : "🔇 Silenciado");
+        }
+
+        function lanzarToast(msg) {
+            const t = document.getElementById("toastDisplay");
+            t.innerText = msg; t.classList.add("show");
+            setTimeout(() => t.classList.remove("show"), 2000);
+        }
+
+        function copiarAlPortapapeles() { if (fraseActual) navigator.clipboard.writeText(`"${fraseActual}"`); }
+        function copiarFraseEspecifica(t) { navigator.clipboard.writeText(`"${t}"`); lanzarToast("Frase copiada"); }
+    </script>
+</body>
+</html>
